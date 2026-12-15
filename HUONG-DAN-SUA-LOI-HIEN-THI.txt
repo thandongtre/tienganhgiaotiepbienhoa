@@ -1,0 +1,33 @@
+CẤU TRÚC ĐÃ SẮP XẾP LẠI THEO ẢNH GITHUB BẠN GỬI
+
+Các tệp giao diện đã được đưa thẳng ra thư mục gốc repository, không còn thư mục assets:
+index.html
+styles.css
+app1.js
+app2.js
+app3.js
+app4.js
+img1.jpg
+img2.jpg
+favicon.svg
+robots.txt
+sitemap.xml
+...
+
+VẪN GIỮ 2 THƯ MỤC ĐẶC BIỆT:
+- admin/: chứa trang quản trị, để đường dẫn /admin/ hoạt động.
+- functions/: chứa Cloudflare Pages Functions (API và trang bài viết). BẮT BUỘC giữ đúng cấu trúc này; nếu kéo các tệp functions ra ngoài thư mục, API /api/posts và /bai-viet/ sẽ không chạy đúng theo định tuyến Cloudflare Pages.
+
+CÁCH ĐƯA LÊN GITHUB:
+1. Giải nén ZIP.
+2. Mở repository GitHub thandongtre/tienganhgiaotiepbienhoa.
+3. Đưa TOÀN BỘ NỘI DUNG bên trong ZIP vào thư mục gốc repository, không đưa nguyên thư mục ZIP thành thư mục con.
+4. Ghi đè các tệp cũ khi được hỏi. Sau khi upload, tại trang chính repository phải nhìn thấy index.html, styles.css, app1.js, app2.js, app3.js, app4.js, img1.jpg, img2.jpg và hai thư mục admin, functions.
+5. Cloudflare Pages: Root directory để trống hoặc /; Build command để trống; Build output directory là dấu chấm (.) .
+6. Commit và chờ deployment hoàn tất. Nhấn Ctrl+F5 để tải lại website.
+
+KIỂM TRA:
+https://tienganhgiaotiepbienhoa.pages.dev/styles.css?v=20261215-3
+https://tienganhgiaotiepbienhoa.pages.dev/img1.jpg?v=20261215-3
+
+CSS phải hiện mã CSS; ảnh phải hiển thị banner. Nếu một trong hai báo 404, kiểm tra Cloudflare Pages có publish đúng thư mục gốc repository hay không.

@@ -1,25 +1,17 @@
 # Triển khai website Tiếng Anh Giao Tiếp Biên Hòa
 
-## Nguyên tắc hoạt động
-- Người học truy cập miễn phí, không cần đăng nhập và không cần tạo tài khoản.
-- Trang quản trị `/admin/` cũng không yêu cầu đăng nhập, mật khẩu hay mã truy cập.
-- **Lưu ý quan trọng:** vì quản trị không có xác thực, bất kỳ ai biết `/admin/` đều có thể thêm, sửa hoặc xóa bài viết. Đây là đánh đổi bắt buộc của yêu cầu “quản trị viên không cần đăng nhập”; không phù hợp nếu cần bảo vệ nội dung quản trị.
+## Cấu trúc thư mục
+Các tệp giao diện được đặt trực tiếp tại thư mục gốc repository để giống cách hiển thị trong ảnh GitHub: `index.html`, `styles.css`, `app1.js` đến `app4.js`, `img1.jpg`, `img2.jpg`, `favicon.svg`, v.v.
 
-## Triển khai Cloudflare Pages + D1
-1. Đưa toàn bộ thư mục dự án lên GitHub, giữ nguyên `functions/`, `admin/`, `assets/`, `schema.sql`, `wrangler.toml`.
-2. Trên Cloudflare, tạo D1 database tên `binec-posts`.
-3. Chạy `npx wrangler d1 create binec-posts`, sao chép `database_id` vào `wrangler.toml`, sau đó bỏ dấu `#` ở phần cấu hình `[[d1_databases]]`.
-4. Chạy `npx wrangler d1 execute binec-posts --remote --file=schema.sql` để tạo bảng và bài mẫu.
-5. Cấu hình Cloudflare Pages kết nối GitHub. Build command để trống; output directory là `.` (dấu chấm).
-6. Deploy lại. Kiểm tra trang chủ, `/bai-viet/`, `/sitemap.xml` và `/admin/`.
+Hai thư mục `admin/` và `functions/` được giữ nguyên vì cần thiết cho URL quản trị và Cloudflare Pages Functions. Không kéo các tệp trong `functions/` ra thư mục gốc: Cloudflare cần thư mục này để nhận diện API và route động.
 
-## Quản trị nội dung
-Mở `https://tienganhgiaotiepbienhoa.pages.dev/admin/` để viết bài. Không cần đăng nhập. Bài viết xuất bản sẽ hiển thị công khai; bản nháp chỉ xuất hiện trong trang quản trị.
+## Triển khai
+1. Đưa toàn bộ nội dung ZIP vào thư mục gốc repository GitHub, không tạo thư mục lồng.
+2. Cloudflare Pages: Root directory để trống hoặc `/`; Build command để trống; Build output directory là `.`.
+3. Nếu dùng chức năng bài viết, tạo D1 database và cấu hình binding `DB` theo `wrangler.toml` và `schema.sql`.
+4. Commit/Push và đợi deploy hoàn tất.
 
-## Kiểm tra sau triển khai
-- `https://tienganhgiaotiepbienhoa.pages.dev/`
-- `https://tienganhgiaotiepbienhoa.pages.dev/admin/`
-- `https://tienganhgiaotiepbienhoa.pages.dev/bai-viet/`
-- `https://tienganhgiaotiepbienhoa.pages.dev/sitemap.xml`
+## Chính sách truy cập
+Người học không cần đăng nhập, không cần đăng ký và được học miễn phí. Trang `/admin/` không yêu cầu đăng nhập theo yêu cầu. Lưu ý: bất kỳ ai biết địa chỉ `/admin/` đều có thể thêm, sửa hoặc xóa bài viết; đây là hệ quả của việc bỏ xác thực quản trị.
 
-Nếu API báo chưa kết nối D1, hãy kiểm tra binding `DB` trong Cloudflare Pages > Settings > Functions > D1 database bindings và chắc chắn binding trùng tên `DB`.
+Xem `HUONG-DAN-SUA-LOI-HIEN-THI.txt` để biết cách kiểm tra file CSS và ảnh sau khi deploy.
