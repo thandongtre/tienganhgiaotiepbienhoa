@@ -1,27 +1,193 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản trị bài viết</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#f6f9fc;color:#17283c}input,textarea,select,button{font:inherit;width:100%;padding:9px 11px;margin:4px 0 12px;border:1px solid #b9c9db;border-radius:8px}button{width:auto;background:#09264d;color:#fff;cursor:pointer;border:0;padding:10px 18px}button.g{background:#fff;color:#09264d;border:1px solid #09264d}label{font-weight:600}small{color:#5c7088}.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid #d9e4f0;padding:8px 0}.row span{flex:1}.row button{margin:0 0 0 6px;padding:5px 10px}#msg{font-weight:600;min-height:24px}textarea{min-height:320px}</style></head><body>
-<h1>Quản trị bài viết</h1><div id="login"><label>Mật khẩu quản trị</label><input id="tok" type="password" autocomplete="current-password"><button id="go">Đăng nhập</button></div>
-<div id="app" hidden><p id="msg"></p><form id="f"><input type="hidden" id="id">
-<label>Tiêu đề <small id="ct"></small></label><input id="title" maxlength="120" required>
-<label>Mô tả (meta description) <small id="cd"></small></label><textarea id="description" style="min-height:70px" maxlength="200" required></textarea>
-<label>Keywords <small>cách nhau bằng dấu phẩy</small></label><input id="keywords" required>
-<label>Hashtags <small>ví dụ: #TiengAnhGiaoTiep #HocTiengAnh</small></label><input id="hashtags" required>
-<label>Link ảnh đại diện <small>không bắt buộc, dùng link https</small></label><input id="image" type="url">
-<label>Nội dung <small>## tiêu đề phụ, **đậm**, - gạch đầu dòng, 1. đánh số, [chữ](link)</small></label><textarea id="content" required></textarea>
-<label>Trạng thái</label><select id="status"><option value="published">Đăng ngay</option><option value="draft">Bản nháp</option></select>
-<label>Hẹn giờ đăng <small>không bắt buộc, giờ UTC; để trống là đăng ngay</small></label><input id="when" type="datetime-local">
-<button>Lưu bài viết</button> <button type="button" class="g" id="new">Bài mới</button></form><h2>Các bài đã có</h2><div id="list"></div></div>
-<script>
-const $=i=>document.getElementById(i),F=['title','description','keywords','hashtags','image','content','status'];let T=sessionStorage.t||'';
-const api=async(m,q,b)=>{const r=await fetch('/api/posts'+q,{method:m,headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:b&&JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j};
-const say=(t,bad)=>{$('msg').textContent=t;$('msg').style.color=bad?'#b3261e':'#146c2e'};
-const cnt=()=>{$('ct').textContent=$('title').value.length+' ký tự (nên ≤ 60)';$('cd').textContent=$('description').value.length+' ký tự (nên 120–160)'};
-async function load(){try{const r=await api('GET','?all=1&limit=100');$('login').hidden=true;$('app').hidden=false;sessionStorage.t=T;window.P=r;
-$('list').innerHTML=r.map(p=>`<div class="row"><span>${p.status==='draft'?'[nháp] ':''}${p.title.replace(/</g,'&lt;')}<br><small>${p.published_at}</small></span><a href="/bai-viet/${p.slug}" target="_blank">Xem</a><button class="g" data-e="${p.id}">Sửa</button><button class="g" data-d="${p.id}">Xóa</button></div>`).join('')||'<p>Chưa có bài.</p>'}catch(e){$('login').hidden=false;$('app').hidden=true;alert(e.message)}}
-$('go').onclick=()=>{T=$('tok').value;load()};if(T)load();
-$('f').oninput=cnt;$('new').onclick=()=>{$('f').reset();$('id').value='';cnt()};
-$('f').onsubmit=async e=>{e.preventDefault();const b={};F.forEach(k=>b[k]=$(k).value);b.published_at=$('when').value||null;const id=$('id').value;
-try{const r=await api(id?'PUT':'POST',id?'?id='+id:'',b);say(id?'Đã cập nhật.':'Đã đăng: /bai-viet/'+r.slug);$('f').reset();$('id').value='';load()}catch(x){say(x.message,1)}};
-$('list').onclick=async e=>{const d=e.target.dataset;if(d.e){const p=P.find(x=>x.id==d.e);$('id').value=p.id;F.forEach(k=>$(k).value=p[k]||'');cnt();scrollTo(0,0)}
-if(d.d&&confirm('Xóa bài viết này?')){await api('DELETE','?id='+d.d);load()}};
-</script></body></html>
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Học Tiếng Anh Miễn Phí – Không Cần Đăng Nhập | Tiếng Anh Giao Tiếp Biên Hòa</title>
+<meta content="Học tiếng Anh miễn phí 100%, không cần đăng nhập hay tạo tài khoản. Tra cứu từ vựng, học ngữ pháp, luyện nghe nói, flashcards, quiz và kiểm tra trình độ từ Pre-A1 đến C2." name="description"/>
+<link href="https://tienganhgiaotiepbienhoa.pages.dev/" rel="canonical"/>
+<meta content="Học Tiếng Anh Miễn Phí – Không Cần Đăng Nhập | Tiếng Anh Giao Tiếp Biên Hòa" property="og:title"/><meta content="Kho học tiếng Anh mở, miễn phí và không cần tài khoản: từ vựng, ngữ pháp, phát âm, nghe, nói, đọc, viết và bài luyện tập." property="og:description"/><meta content="website" property="og:type"/><meta content="https://tienganhgiaotiepbienhoa.pages.dev/" property="og:url"/>
+<meta content="#09264d" name="theme-color"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["EducationalOrganization","LocalBusiness"],"@id":"https://tienganhgiaotiepbienhoa.pages.dev/#organization","name":"Tiếng Anh Giao Tiếp Biên Hòa","url":"https://tienganhgiaotiepbienhoa.pages.dev/","telephone":"+84903774745","email":"thandongtre@gmail.com","description":"Đào tạo tiếng Anh giao tiếp theo mục tiêu cá nhân; học 1:1, nhóm, trực tiếp và online.","address":{"@type":"PostalAddress","streetAddress":"19/6 Đường Thầy Trần, KP6","addressLocality":"Biên Hòa","addressRegion":"Đồng Nai","addressCountry":"VN"},"sameAs":["https://anhvangiaotiepobienhoa.violet.vn/"]},{"@type":"WebSite","@id":"https://tienganhgiaotiepbienhoa.pages.dev/#website","url":"https://tienganhgiaotiepbienhoa.pages.dev/","name":"Tiếng Anh Giao Tiếp Biên Hòa","inLanguage":"vi-VN","publisher":{"@id":"https://tienganhgiaotiepbienhoa.pages.dev/#organization"}}]}</script>
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div class="topline"><div class="wrap"><span>📍 Biên Hòa, Đồng Nai · English for real life</span><span>📍 19/6 Đường Thầy Trần, KP6, phường Long Bình, Đồng Nai   ·   ☎ <a href="tel:0903774745">0903 774 745</a></span></div></div>
+<header class="header"><div class="wrap nav"><a class="brand" href="#home"><span class="logo">BINEC</span><span class="brand-name">TIẾNG ANH GIAO TIẾP<small>BIÊN HÒA · PRACTICAL ENGLISH</small></span></a><button aria-label="Mở menu" class="mobile-toggle" id="menuToggle">☰</button><nav class="navlinks" id="navLinks"><a href="#home">Trang chủ</a><a href="#courses">Chương trình học</a><a href="#teacher">Thầy Trần</a><a href="#student-corner">Cách học miễn phí</a><a href="#library">Thư viện học</a><a href="#open-encyclopedia">Học miễn phí</a><a href="#flashcards">Flashcards</a><a href="#quiz">Quiz</a><a href="#grammar-lab">Ngữ pháp 12 thì</a><a href="#level-lab">Kiểm tra trình độ</a><a href="/bai-viet/">Bài viết</a><a href="#fun-zone">Vui nhộn 🎉</a><a href="#faq">FAQ</a><a href="#contact">Liên hệ</a></nav><a class="nav-cta" href="#contact">Đăng ký tư vấn ↗</a></div></header>
+<section aria-label="Banner giới thiệu khóa học tiếng Anh giao tiếp" class="promo-banner">
+<div class="promo-banner-inner">
+<a aria-label="Xem thông tin liên hệ Trung tâm Anh Văn Giao Tiếp Biên Hòa" class="promo-banner-link" href="#contact">
+<img alt="Khóa học tiếng Anh giao tiếp dành cho người đi làm tại Trung tâm Anh Văn Giao Tiếp Biên Hòa. Hotline 0903 774 745, Zalo 0903 774 745, email thandongtre@gmail.com, địa chỉ 19/6 Đường Thầy Trần, KP6, phường Long Bình, Đồng Nai." decoding="async" fetchpriority="high" height="1024" src="/assets/img1.jpg" width="1280"/>
+</a>
+<p class="promo-banner-caption">Tư vấn khóa học: <a href="tel:0903774745">0903 774 745</a> · <a href="mailto:thandongtre@gmail.com">thandongtre@gmail.com</a></p>
+</div>
+</section>
+<main id="home"><section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Miễn phí 100% · Không cần đăng nhập</div><h1>Học tiếng Anh miễn phí.<br/><span style="color:#ffd36d">Không cần đăng nhập.</span></h1><p>Một thư viện tiếng Anh mở dành cho tất cả mọi người: học từ vựng, ngữ pháp, phát âm, nghe, nói, đọc, viết và luyện tập theo cấp độ. Truy cập tự do, không tạo tài khoản, không thu phí.</p><div class="hero-actions"><a class="btn gold" href="#open-encyclopedia">Bắt đầu học miễn phí ↗</a><a class="btn outline" href="#level-lab">Kiểm tra trình độ miễn phí</a></div><div class="hero-note">✓ 100% miễn phí  ·  ✓ Không cần đăng nhập  ·  ✓ Không cần tạo tài khoản</div></div><aside class="hero-art"><h3>Học từng bước – dùng được ngay</h3><div class="quickgrid"><div class="quick"><b>0đ</b><span>Chi phí truy cập</span></div><div class="quick"><b>0</b><span>Tài khoản cần tạo</span></div><div class="quick"><b>Pre-A1–C2</b><span>Cấp độ học</span></div><div class="quick"><b>24/7</b><span>Tự học mọi lúc</span></div></div><div class="mini-quote">“Small steps every day lead to big changes.”<br/><small>Mỗi ngày một chút, tiến bộ từng bước.</small></div></aside></div></section>
+<div class="stats"><div class="wrap statgrid"><div class="stat"><strong>500</strong><span>mẫu câu và từ vựng</span></div><div class="stat"><strong>100</strong><span>cấu trúc câu</span></div><div class="stat"><strong>50</strong><span>câu kiểm tra trình độ</span></div><div class="stat"><strong>0đ</strong><span>không cần đăng nhập</span></div></div></div>
+<section id="why"><div class="wrap"><div class="section-head"><div><div class="tagline">Why practical English?</div><h2>Học những gì bạn có thể sử dụng</h2><p>Không chỉ ghi nhớ từ. Hãy hiểu ngữ cảnh, thử nói thành câu và dùng tiếng Anh cho tình huống cụ thể.</p></div></div><div class="cards"><article class="card"><div class="card-icon">💬</div><h3>Giao tiếp đời thường</h3><p>Chào hỏi, hỏi thăm, trò chuyện, diễn đạt ý kiến và phản hồi tự nhiên hơn.</p></article><article class="card"><div class="card-icon">🧰</div><h3>Tiếng Anh công việc</h3><p>Trao đổi với đồng nghiệp, báo tiến độ, xử lý vấn đề và phối hợp nhóm.</p></article><article class="card"><div class="card-icon">🎯</div><h3>Học theo mục tiêu</h3><p>Chọn chuyên mục bạn cần: công việc, du lịch, phỏng vấn, QA/QC, dịch vụ.</p></article></div></div></section>
+<section class="courses-featured" id="courses"><div class="wrap"><div class="courses-topline">LỚP HỌC CÙNG GIẢNG VIÊN · LỰA CHỌN THÊM, KHÔNG BẮT BUỘC</div><div class="section-head"><div><div class="tagline">Chương trình học</div><h2>Chương trình học cùng giảng viên (không bắt buộc)</h2><p>Phần này dành cho người muốn học có hướng dẫn trực tiếp. Bạn vẫn có thể sử dụng toàn bộ thư viện và công cụ tự học miễn phí mà không cần đăng ký khóa học.</p></div></div><div class="courses-promise"><span>🎯 Học theo mục tiêu thực tế</span><span>🗣️ Ưu tiên giao tiếp ứng dụng</span><span>🤝 Lộ trình theo nhu cầu người học</span></div><div class="course-grid" id="courseGrid"></div><p class="tuition-note">Các lớp có giảng viên là dịch vụ riêng; không ảnh hưởng đến quyền truy cập kho học liệu miễn phí trên website.</p><div class="courses-bottom"><b>Chỉ muốn tự học miễn phí?</b><span>Bạn không cần đăng ký lớp. Hãy vào thư viện mở và bắt đầu ngay.</span><a href="#open-encyclopedia">Vào kho học miễn phí →</a></div></div></section>
+<section class="teacher-profile" id="teacher"><div class="wrap">
+<div class="section-head"><div><div class="tagline">Giảng viên</div><h2>Hồ sơ giảng viên – Thầy Trần</h2><p>Kinh nghiệm giảng dạy tiếng Anh, điều phối học thuật và quản lý đào tạo.</p></div></div>
+<div class="teacher-grid teacher-cv-grid"><img alt="Thầy Trần trong trang phục vest xanh" class="teacher-photo" loading="lazy" src="/assets/img2.jpg"/><div class="teacher-bio teacher-cv">
+<div class="cv-heading"><div><span class="cv-kicker">Hồ sơ kinh nghiệm</span><h3>THẦY TRẦN</h3><p class="cv-role">English Lecturer · Academic Coordinator · Director</p></div><div class="cv-contact"><span>Biên Hòa, Việt Nam</span><a href="tel:0903774745">0903 77 47 45</a><a href="mailto:thandongtre@gmail.com">thandongtre@gmail.com</a></div></div>
+
+<div class="cv-section"><h4>Quá trình công tác</h4><div class="cv-timeline">
+<article><div class="cv-period">2013 – 2015</div><div><b>ĐẠI TRƯỜNG PHÁT EDUCATION SOLUTIONS (DTP ONLINE)</b><p class="cv-position">Academic Coordinator</p><p>Coordinated academic operations and supported the delivery and quality of English-language programs.</p></div></article>
+<article><div class="cv-period">2012 – nay</div><div><b>ANH VĂN GIAO TIẾP BIÊN HÒA (BINEC ENGLISH CENTER)</b><p class="cv-position">Director</p><p>Managed the center’s teaching and operations; taught TOEIC, TOEFL and Communicative English; directed and supported teachers; monitored students’ learning progress; and prepared classroom and learning activities.</p></div></article>
+<article><div class="cv-period">2009 – 2012</div><div><b>ST. JOSEPH SCHOLASTICATE – VIETNAM PROVINCE OF THE SOCIETY OF JESUS</b><p class="cv-position">Scholastic of Philosophical Program</p><p>Completed the philosophical program; taught English and undertook translation work.</p></div></article>
+<article><div class="cv-period">2007 – 2009</div><div><b>THANH AN HIGH SCHOOL – CAN THO CITY</b><p class="cv-position">English Teacher</p><p>Taught English at high-school level, guided students, prepared teaching materials and reported students’ learning progress to parents.</p></div></article>
+</div></div>
+<div class="cv-section"><h4>Nhiệm vụ đã đảm nhiệm</h4>
+<div class="cv-duty"><b>Academic Coordinator – DTP Education Solutions / DTP Online</b><ul><li>Coordinated academic activities and supported teachers in delivering courses.</li><li>Participated in faculty recruitment, orientation and teacher training.</li><li>Provided ongoing academic support, organized workshops and assisted with teaching schedules and student records.</li><li>Coordinated with parents and relevant stakeholders when needed.</li></ul></div>
+<div class="cv-duty"><b>Director – BINEC English Center</b><ul><li>Directed the center’s academic and day-to-day operations.</li><li>Taught TOEIC, TOEFL and Communicative English courses.</li><li>Supervised, guided and supported teaching staff; monitored students’ learning and progress.</li><li>Prepared classrooms, learning resources and teaching activities; provided interpretation when required.</li></ul></div>
+<div class="cv-duty"><b>Scholastic – St. Joseph Scholasticate</b><ul><li>Participated in the philosophical program of the Society of Jesus, Vietnam Province.</li><li>Taught English and carried out English–Vietnamese translation-related work.</li></ul></div>
+<div class="cv-duty"><b>English Teacher – Thanh An High School</b><ul><li>Prepared and delivered English lessons for high-school students.</li><li>Guided students’ learning, developed teaching materials and communicated learning progress to parents.</li></ul></div>
+</div>
+<div class="cv-section"><h4>Học vấn và chứng chỉ</h4><div class="cv-education"><article><b>2002 – 2007</b><span>University of Can Tho</span><small>Bachelor of English – Good degree</small></article><article><b>Philosophy Certificate</b><span>Philosophical Program</span></article><article><b>2014</b><span>TESOL Certificate</span><small>Teaching English to Speakers of Other Languages</small></article></div></div>
+</div></div>
+<div class="format-strip"><h3>Hình thức học linh hoạt</h3><div class="format-items"><span>👤 Lớp 1 kèm 1</span><span>👥 Lớp nhóm</span><span>🏫 Học trực tiếp</span><span>💻 Học online</span><span>🌙 Buổi tối / cuối tuần theo lịch sắp xếp</span></div></div>
+<div class="method-note"><strong>Phương pháp học:</strong> củng cố nền tảng phát âm, từ vựng và cấu trúc câu; luyện giao tiếp theo tình huống; thực hành hỏi đáp, đóng vai và nhận phản hồi để diễn đạt tự nhiên hơn.</div>
+</div></section>
+
+<section class="student-corner" id="student-corner"><div class="wrap"><div class="section-head"><div><div class="tagline">Lộ trình tự học</div><h2>Cách học miễn phí hiệu quả</h2><p>Không cần đăng ký lớp học và không cần đăng nhập. Bạn có thể tự học theo bốn bước ngay trên website.</p></div></div><div class="cards free-route-grid"><article class="card"><div class="card-icon">①</div><h3>Xác định trình độ</h3><p>Làm bài kiểm tra đầu vào để có gợi ý điểm bắt đầu. Kết quả chỉ mang tính tham khảo.</p><a href="#level-lab">Làm bài kiểm tra →</a></article><article class="card"><div class="card-icon">②</div><h3>Học một chủ điểm</h3><p>Chọn từ vựng, ngữ pháp, phát âm hoặc kỹ năng phù hợp với mục tiêu hiện tại.</p><a href="#open-encyclopedia">Chọn chủ điểm →</a></article><article class="card"><div class="card-icon">③</div><h3>Luyện tập chủ động</h3><p>Dùng flashcards, quiz và bài tập để nhớ kiến thức, kiểm tra mức độ hiểu.</p><a href="#grammar-lab">Vào phòng luyện tập →</a></article><article class="card"><div class="card-icon">④</div><h3>Ôn lại mỗi ngày</h3><p>Học đều đặn, đọc thành tiếng, tự đặt câu và quay lại nội dung chưa vững.</p><a href="#library">Mở thư viện học →</a></article></div><p class="free-disclaimer">Website cung cấp tài liệu và công cụ tự học miễn phí. Việc học không yêu cầu đăng nhập, đăng ký hay cung cấp thông tin cá nhân.</p></div></section>
+<section class="library" id="library"><div class="wrap"><div class="section-head"><div><div class="tagline">Thư viện mở · Miễn phí · Không cần tài khoản</div><h2>Thư viện 500 mục học</h2><p>10 chuyên mục × 50 nội dung. Tìm cụm từ, đọc nghĩa tiếng Việt, xem ví dụ và ngữ cảnh gợi ý.</p></div></div><div class="library-tools"><input aria-label="Tìm nội dung học" class="search" id="searchInput" placeholder="🔎 Tìm từ, câu tiếng Anh hoặc nghĩa tiếng Việt…"/><select class="select" id="typeFilter"><option value="all">Tất cả nội dung</option><option value="phrase">Mẫu câu</option><option value="vocab">Từ vựng</option></select></div><div class="tabs" id="topicTabs"></div><div class="library-meta"><span id="topicIntro"></span><span id="itemCount"></span></div><div class="phrase-grid" id="phraseGrid"></div><button class="btn loadmore" id="loadMore">Xem thêm 12 mục ↓</button><p class="sources">Phương pháp phân loại kỹ năng, cấp độ và bài luyện tập tham khảo định hướng từ <a href="https://learnenglish.britishcouncil.org/free-resources" rel="noopener" target="_blank">British Council LearnEnglish</a>. Các câu ví dụ trong thư viện được biên soạn lại.</p></div></section>
+<section id="flashcards"><div class="wrap"><div class="flash-wrap"><div><div class="tagline" style="color:#9acaff">Flashcards miễn phí · Không cần đăng nhập</div><h2>Ôn từ bằng flashcards</h2><p>Chọn chuyên mục, tự nhớ nghĩa trước khi lật thẻ. Học chủ động giúp bạn tập trung vào từ chưa vững.</p><div class="flash-controls" style="justify-content:flex-start"><button id="prevFlash">← Trước</button><button id="flipFlash">Lật thẻ</button><button id="nextFlash">Tiếp →</button></div><small id="flashProgress" style="color:#a9c6e3;display:block;margin-top:12px"></small></div><div><div aria-label="Lật flashcard" class="flashcard" id="flashcard" role="button" tabindex="0"><div><h3 id="flashFront">Ready to study?</h3><p id="flashBack">Bấm “Lật thẻ” để xem nghĩa.</p></div></div></div></div></div></section>
+<section class="soft" id="quiz"><div class="wrap"><div class="section-head"><div><div class="tagline">Luyện tập miễn phí · Thử lại không giới hạn</div><h2>Kiểm tra phản xạ tiếng Anh</h2><p>5 câu ngắn. Chọn câu phù hợp nhất, nhận phản hồi ngay và thử lại.</p></div></div><div class="quizbox"><div id="quizArea"></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="section-head"><div><div class="tagline">Questions &amp; answers</div><h2>Học tiếng Anh: bạn có thể bắt đầu từ đâu?</h2></div></div><div class="faq-list"><details class="faq"><summary>Mất gốc tiếng Anh có học giao tiếp được không?</summary><p>Có. Hãy bắt đầu với cụm từ cơ bản, âm thường gặp và các tình huống ngắn. Tập nói thành câu mỗi ngày, tránh học quá nhiều từ rời rạc cùng lúc.</p></details><details class="faq"><summary>Nên học từ vựng hay ngữ pháp trước?</summary><p>Kết hợp cả hai ở mức vừa đủ. Học cụm từ có ngữ cảnh, chú ý cấu trúc câu đơn giản và luyện sử dụng ngay trong câu của chính bạn.</p></details><details class="faq"><summary>Làm sao luyện nói khi chưa có người luyện cùng?</summary><p>Đọc thành tiếng, tự đóng hai vai trong hội thoại, ghi âm để nghe lại và luyện các câu hỏi – trả lời theo chủ đề. Khi có cơ hội, luyện với bạn học hoặc giáo viên để được phản hồi.</p></details><details class="faq"><summary>Tiếng Anh QA/QC nên học gì trước?</summary><p>Ưu tiên từ chỉ lỗi, tiêu chuẩn, đo lường, kiểm tra, xác nhận, báo cáo và mẫu câu giao tiếp với sản xuất. Luôn học từ trong tình huống cụ thể.</p></details><details class="faq"><summary>Học bao lâu thì giao tiếp được?</summary><p>Tiến độ tùy thời lượng học, nền tảng, môi trường thực hành và mục tiêu. Luyện đều, ôn lại và chủ động nói sẽ giúp hình thành phản xạ tốt hơn.</p></details><details class="faq"><summary>Có thể học theo nhu cầu công việc riêng?</summary><p>Hãy xác định tình huống cần dùng tiếng Anh, các từ thường gặp và mức hiện tại. Lộ trình cá nhân nên ưu tiên đúng nhu cầu thực tế.</p></details></div></div></section>
+<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="tagline" style="color:#9ccaff">Đăng ký học thử</div><h2>Bắt đầu hành trình tiếng Anh của bạn.</h2><p>Đăng ký kiểm tra trình độ và học thử miễn phí. Thầy Trần sẽ trao đổi mục tiêu, hình thức học và lộ trình phù hợp với bạn.</p><a class="btn gold" href="https://zalo.me/0903774745" rel="noopener" target="_blank">Nhắn Zalo tư vấn ↗</a></div><div class="contact-panel"><h3>Tiếng Anh Giao Tiếp Biên Hòa</h3><a href="tel:0903774745">☎ 0903 774 745 · Gọi tư vấn</a><a href="https://zalo.me/0903774745" rel="noopener" target="_blank">💬 Zalo: 0903 774 745</a><a href="mailto:thandongtre@gmail.com">✉ thandongtre@gmail.com</a><p style="font-size:13px;color:#d4e4f7">📍 19/6 Đường Thầy Trần, KP6, phường Long Bình, Đồng Nai</p><a class="btn gold" href="https://maps.app.goo.gl/Ge1zKAja5NAvkbBu5" rel="noopener" style="margin-top:12px" target="_blank">Chỉ đường trên Google Maps ↗</a><div class="google-map-embed"><iframe allowfullscreen="" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.9423181022175!2d106.89133737486027!3d10.96772658919298!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174dd2769dbb169%3A0x6fadca216c6bc91a!2zVGnhur9uZyBBbmggR2lhbyBUaeG6v3AgQmnDqm4gSG_DoA!5e0!3m2!1svi!2s!4v1795156776944!5m2!1svi!2s" style="border:0;" title="Bản đồ Tiếng Anh Giao Tiếp Biên Hòa" width="600"></iframe></div><p style="font-size:12px;color:#c5d9ea;margin-top:12px">Học phí: liên hệ để được tư vấn theo hình thức và lộ trình học.</p></div></div></section> </main>
+<section class="learning-feature" id="grammar-lab">
+<div class="wrap">
+<div class="section-head"><div><div class="tagline">Ngữ pháp miễn phí · Học và luyện tập trực tiếp</div><h2>Chinh phục ngữ pháp qua trò chơi</h2><p>Tra cứu 100 cấu trúc câu thông dụng và luyện 109 câu hỏi thực hành cho 12 thì. Chọn chủ điểm, trả lời, xem giải thích và theo dõi điểm số.</p></div></div>
+<div class="feature-kpis"><span>100 cấu trúc câu</span><span>12 thì tiếng Anh</span><span>109 câu luyện tập</span><span>Giải thích tức thì</span></div>
+<div class="learn-panel">
+<h3>📚 Kho 100 cấu trúc câu</h3>
+<p style="color:#60748b;font-size:13px">Tìm theo cấu trúc, chức năng hoặc ví dụ. Mỗi thẻ có công thức, ý nghĩa và câu minh họa song ngữ.</p>
+<div class="learn-toolbar"><input id="structureSearch" placeholder="Tìm cấu trúc: because, wish, used to..."/><select id="structurePage"><option value="0">Tất cả 100 cấu trúc</option><option value="1">Cấu trúc 1–25</option><option value="2">Cấu trúc 26–50</option><option value="3">Cấu trúc 51–75</option><option value="4">Cấu trúc 76–100</option></select></div>
+<div class="structure-grid" id="structureGrid"></div><div class="learning-actions"><button class="secondary" id="structureMore">Xem thêm cấu trúc</button></div>
+</div>
+<div style="height:20px"></div>
+<div class="learn-panel">
+<h3>🎮 Luyện 12 thì</h3>
+<p style="color:#60748b;font-size:13px">Chọn một trong 12 thì. Hệ thống tạo bộ 100 câu luyện tập cho thì đó, có đáp án và giải thích sau mỗi lượt.</p>
+<div class="learn-toolbar"><select id="tenseSelect"></select><button class="learn-btn" id="startTense">Bắt đầu luyện tập</button></div>
+<div class="level-hero" id="tenseInfo">Chọn thì để xem công thức và cách dùng.</div>
+<div aria-live="polite" id="tenseGame"><p style="color:#60748b">Bài tập sẽ xuất hiện tại đây.</p></div>
+</div>
+</div>
+</section>
+<section class="level-lab" id="level-lab">
+<div class="wrap">
+<div class="section-head"><div><div class="tagline">Bài kiểm tra miễn phí · Không cần đăng ký</div><h2>Kiểm tra trình độ tiếng Anh</h2><p>Bài kiểm tra 50 câu do website biên soạn mới, tham chiếu mô tả năng lực CEFR. Kết quả là ước lượng định hướng học tập, không phải chứng chỉ chính thức.</p></div></div>
+<div class="level-hero"><b>⏱ Khoảng 20–30 phút</b><p style="margin:6px 0 0;color:#586d83">Làm lần lượt 50 câu trắc nghiệm từ cơ bản đến nâng cao. Mỗi câu chỉ chọn một đáp án; bạn có thể quay lại câu trước khi nộp bài.</p></div>
+<div class="learn-panel" id="levelTest">
+<div class="progress-track"><span id="levelProgress"></span></div>
+<div id="levelQuestion"></div>
+<div class="learning-actions"><button class="secondary" id="levelPrev">← Câu trước</button><button id="levelNext">Câu tiếp theo →</button><button class="secondary" id="levelSubmit">Nộp bài &amp; xem kết quả</button></div>
+<div id="levelResult"></div>
+</div>
+<p class="level-caveat">Lưu ý về đối chiếu: CEFR là khung mô tả năng lực ngôn ngữ. TOEIC, IELTS và TOEFL iBT đo các kỹ năng, mục đích và thang điểm khác nhau; bảng tham khảo bên dưới chỉ là khoảng quy đổi gần đúng từ nguồn công khai, không thể suy ra điểm thi thật chỉ bằng bài test ngắn này. Để xác nhận chính xác, hãy thi bài thi chuẩn hóa do đơn vị có thẩm quyền tổ chức.</p>
+</div>
+</section>
+<section class="article-hub" id="article-hub"><div class="wrap"><div class="section-head"><div><h2>Bài viết mới</h2><p>Mẹo học và mẫu câu tiếng Anh giao tiếp, cập nhật hằng ngày.</p></div></div><div class="article-grid" id="latestPosts"><p>Đang tải bài viết...</p></div><p><a class="learn-btn" href="/bai-viet/">Xem tất cả bài viết</a></p></div></section>
+<section class="fun-zone" id="fun-zone">
+<div class="wrap">
+<div class="fun-hero">
+<div>
+<div class="tagline" style="color:#743c27">🎉 Laugh · Learn · Remember</div>
+<h2>VUI NHỘN – ENGLISH FUN ZONE!</h2>
+<p>Học tiếng Anh bằng tiếng cười, chuyện ngắn, thơ vui, câu nói truyền cảm hứng và những bài hát mini do chúng tôi sáng tác. Mỗi ngày một chút – nhớ lâu hơn!</p>
+<div class="fun-stats"><span>✨ 1.000 nội dung</span><span>😂 Học mà chơi</span><span>🔊 Nghe phát âm</span><span>💖 Lưu yêu thích</span></div>
+</div>
+<div aria-label="Mặt cười vui nhộn" class="fun-mascot">🤪🎈</div>
+</div>
+<div class="section-head" style="margin-top:30px"><div><div class="tagline">Your daily dose of English fun</div><h2>Chọn một món “đặc sản” tiếng Anh!</h2><p>Khám phá 1.000 mẩu học ngắn: hài hước, dễ đọc, có ý nghĩa và phù hợp để luyện đọc mỗi ngày.</p></div></div>
+<div class="fun-featured"><div><b>🌟 Thử thách hôm nay</b><p id="funDailyText">Đang chọn một mẩu tiếng Anh thú vị dành cho bạn...</p></div><button id="funRandom">🎲 Gặp nội dung bất ngờ</button></div>
+<div class="fun-toolbar">
+<input id="funSearch" placeholder="🔎 Tìm theo từ khóa tiếng Anh hoặc tiếng Việt..." type="search"/>
+<select aria-label="Lọc loại nội dung" id="funCategory"><option value="">🎨 Tất cả 1.000 nội dung</option></select>
+<select aria-label="Chọn bộ sưu tập" id="funView"><option value="all">Tất cả nội dung</option><option value="saved">💖 Nội dung đã lưu</option></select>
+</div>
+<div class="fun-tabs" id="funTabs">
+<button class="fun-tab active" data-cat="">🌈 Tất cả</button>
+<button class="fun-tab" data-cat="😂 Chuyện hài">😂 Chuyện hài</button>
+<button class="fun-tab" data-cat="📝 Thơ &amp; vần điệu">📝 Thơ &amp; vần điệu</button>
+<button class="fun-tab" data-cat="📖 Đoạn văn ngắn">📖 Đoạn văn ngắn</button>
+<button class="fun-tab" data-cat="🎵 Bài hát mini">🎵 Bài hát mini</button>
+<button class="fun-tab" data-cat="💡 Danh ngôn &amp; châm ngôn">💡 Danh ngôn &amp; châm ngôn</button>
+</div>
+<div class="library-meta"><span id="funCount">Đang tải thư viện...</span><span>💡 Mẹo: đọc to 2 lần rồi thử kể lại.</span></div>
+<div class="fun-grid" id="funGrid"></div>
+<div class="fun-pagination"><button id="funPrev">← Trước</button><span id="funPage">Trang 1</span><button id="funNext">Tiếp →</button></div>
+<p class="fun-note">Lưu ý: Các bài hát mini trong thư viện là lời mới được biên soạn cho mục đích học tập; các câu châm ngôn được ghi rõ là tục ngữ truyền thống hoặc câu diễn đạt/sáng tác.</p>
+</div>
+</section>
+<section aria-labelledby="oe-title" id="open-encyclopedia"><div class="free-access-strip" role="note">🔓 Truy cập mở · Miễn phí 100% · Không cần đăng nhập · Không cần tạo tài khoản</div>
+<div class="wrap">
+<div class="oe-hero">
+<div class="oe-kicker">Open learning · Academic English · Lifelong knowledge</div>
+<h2 id="oe-title">Open English Knowledge Encyclopedia</h2>
+<p>Một bách khoa thư học tiếng Anh mở, miễn phí và không cần đăng nhập. Học có hệ thống từ nền tảng đến nâng cao: hiểu kiến thức, xem IPA, đọc giải thích tiếng Việt, nghe phát âm và thực hành trong ngữ cảnh thật.</p>
+<div class="oe-promises"><span>✓ 100% miễn phí</span><span>✓ Không cần tài khoản</span><span>✓ CEFR Pre-A1–C2</span><span>✓ BrE &amp; AmE</span><span>✓ Learn · Listen · Practise</span></div>
+</div>
+<div class="oe-intro-grid">
+<article class="oe-panel"><h3>Không chỉ là một thư viện từ vựng</h3><p>Encyclopedia được định hướng như một hệ sinh thái tri thức tiếng Anh: mỗi chủ điểm có cấu trúc rõ ràng, giải thích học thuật dễ hiểu, ví dụ tự nhiên, bản dịch tiếng Việt, phát âm và bài luyện tập. Nội dung ưu tiên độ chính xác và giá trị học tập.</p><div class="oe-levels"><span>Pre-A1</span><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div></article>
+<article class="oe-panel"><h3>Chu trình học cho mỗi mục</h3><p><b>Understand → See an example → Check IPA → Listen → Practise → Review.</b> Với từ vựng, người học xem từ loại, IPA, định nghĩa tiếng Anh, nghĩa tiếng Việt, kết hợp từ và lỗi thường gặp. Với ngữ pháp, người học xem công thức, cách dùng, đối chiếu, ví dụ và bài tập.</p></article>
+</div>
+<div class="section-head"><div><div class="tagline">Six connected language skills</div><h2>Khám phá sáu lĩnh vực cốt lõi</h2><p>Mỗi lĩnh vực phát triển theo cấp độ CEFR và liên kết với các chủ điểm liên quan.</p></div></div>
+<div class="oe-skills">
+<div class="oe-skill" data-oe-filter="Vocabulary" role="button" tabindex="0"><b>📚</b><strong>Vocabulary</strong><small>Từ vựng &amp; cụm từ</small></div>
+<div class="oe-skill" data-oe-filter="Grammar" role="button" tabindex="0"><b>🧩</b><strong>Grammar</strong><small>Ngữ pháp &amp; cấu trúc</small></div>
+<div class="oe-skill" data-oe-filter="Pronunciation" role="button" tabindex="0"><b>🔊</b><strong>Pronunciation</strong><small>IPA &amp; phát âm</small></div>
+<div class="oe-skill" data-oe-filter="Listening" role="button" tabindex="0"><b>🎧</b><strong>Listening</strong><small>Nghe hiểu</small></div>
+<div class="oe-skill" data-oe-filter="Speaking" role="button" tabindex="0"><b>🗣️</b><strong>Speaking</strong><small>Nói &amp; tương tác</small></div>
+<div class="oe-skill" data-oe-filter="Reading &amp; Writing" role="button" tabindex="0"><b>✍️</b><strong>Reading &amp; Writing</strong><small>Đọc &amp; viết</small></div>
+</div>
+<div class="section-head"><div><div class="tagline">Knowledge architecture</div><h2>Bản đồ bách khoa thư</h2><p>Các đơn vị lớn được chia thành những learning items nhỏ, có thể tra cứu độc lập và kết nối thành lộ trình học.</p></div></div>
+<div class="oe-curriculum">
+<article class="oe-unit" data-oe-filter="Vocabulary" role="button" tabindex="0"><div class="ico">📖</div><h4>Vocabulary &amp; Lexis</h4><p>Chủ đề đời sống, học thuật, công việc; collocations, phrasal verbs, idioms, word families, synonyms và confusing words.</p></article>
+<article class="oe-unit" data-oe-filter="Grammar" role="button" tabindex="0"><div class="ico">🧠</div><h4>Grammar &amp; Usage</h4><p>Từ loại, thì, câu điều kiện, bị động, mệnh đề, câu hỏi, trật tự từ, dấu câu và lỗi thường gặp.</p></article>
+<article class="oe-unit" data-oe-filter="Pronunciation" role="button" tabindex="0"><div class="ico">🔤</div><h4>Pronunciation &amp; IPA</h4><p>Nguyên âm, phụ âm, trọng âm, âm yếu, nối âm, ngữ điệu, minimal pairs và khác biệt BrE/AmE.</p></article>
+<article class="oe-unit" data-oe-filter="Listening" role="button" tabindex="0"><div class="ico">🎧</div><h4>Listening</h4><p>Hội thoại, phỏng vấn, thông báo, hướng dẫn, bài nói học thuật; transcript và câu hỏi hiểu nội dung.</p></article>
+<article class="oe-unit" data-oe-filter="Speaking" role="button" tabindex="0"><div class="ico">💬</div><h4>Speaking &amp; Communication</h4><p>Tình huống giao tiếp, chức năng ngôn ngữ, hội thoại mẫu, diễn đạt quan điểm, thuyết trình và phỏng vấn.</p></article>
+<article class="oe-unit" data-oe-filter="Reading &amp; Writing" role="button" tabindex="0"><div class="ico">📝</div><h4>Reading &amp; Writing</h4><p>Đọc hiểu, skimming, scanning, suy luận, viết câu, đoạn văn, email, báo cáo, essay và paraphrasing.</p></article>
+<article class="oe-unit" data-oe-filter="all" role="button" tabindex="0"><div class="ico">🎯</div><h4>Practice &amp; Assessment</h4><p>Trắc nghiệm, điền từ, nối cặp, sửa lỗi, sắp xếp câu, dictation, flashcards và bài kiểm tra.</p><span>Đáp án kèm giải thích</span></article>
+<article class="oe-unit" data-oe-filter="all" role="button" tabindex="0"><div class="ico">🌍</div><h4>English for Specific Purposes</h4><p>Business, workplace, academic English, QA/QC, customer service, travel, IELTS và TOEIC.</p><span>Học theo ngữ cảnh sử dụng</span></article>
+<article class="oe-unit" data-oe-filter="all" role="button" tabindex="0"><div class="ico">📈</div><h4>CEFR Learning Paths</h4><p>Lộ trình từ Pre-A1 đến C2, mô tả mục tiêu, kiến thức nền, kỹ năng và tiêu chí tự đánh giá.</p><span>Progression có kiểm soát</span></article>
+</div>
+<div class="oe-searchbox">
+<div class="section-head" style="margin-bottom:8px"><div><div class="tagline">Search the knowledge base</div><h2>Tra cứu và học thử</h2><p>Tìm theo từ tiếng Anh, IPA, nghĩa tiếng Việt, chủ điểm hoặc cấp độ.</p></div></div>
+<div class="oe-tools">
+<input aria-label="Tìm trong Open English Encyclopedia" id="oeSearch" placeholder="🔎 Ví dụ: meticulous, present perfect, tỉ mỉ..." type="search"/>
+<select aria-label="Lọc lĩnh vực" id="oeType"><option value="all">Tất cả lĩnh vực</option><option value="Vocabulary">Vocabulary</option><option value="Grammar">Grammar</option><option value="Pronunciation">Pronunciation</option><option value="Speaking">Speaking</option><option value="Listening">Listening</option><option value="Reading &amp; Writing">Reading &amp; Writing</option></select>
+<select aria-label="Lọc cấp độ" id="oeLevel"><option value="all">Tất cả cấp độ</option><option>Pre-A1</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+</div>
+<div class="oe-count"><span aria-live="polite" id="oeCount">Đang tải mục học...</span><span>42 bài học có giải thích và câu hỏi · chọn “Mở bài học” để xem chi tiết</span></div>
+<div class="oe-items" id="oeItems"></div>
+<div class="oe-library-intro"><b>Thư viện nội dung hiện có:</b> 42 bài học thuộc các lĩnh vực Vocabulary, Grammar, Pronunciation, Listening, Speaking và Reading &amp; Writing. Mỗi mục mở được trang chi tiết với mục tiêu, giải thích, ví dụ song ngữ, ghi chú học tập và câu hỏi tự kiểm tra. Các bài nghe có transcript; các bài đọc/viết có câu hỏi hoặc nhiệm vụ phù hợp.</div>
+<p class="oe-note">Chọn thẻ lĩnh vực hoặc chủ điểm để lọc thư viện; chọn “Mở bài học” để xem giải thích, ví dụ, bản dịch, ghi chú sử dụng và câu hỏi tự kiểm tra. Nút nghe dùng giọng đọc tổng hợp của trình duyệt; accent và chất lượng giọng tùy thiết bị, không phải bản thu âm đã kiểm định.</p>
+</div>
+<div class="section-head" style="margin-top:30px"><div><div class="tagline">Editorial quality system</div><h2>Chuẩn chất lượng nội dung</h2><p>Chất lượng ngôn ngữ là nền tảng của Encyclopedia: không đánh đổi tính chính xác để lấy số lượng.</p></div></div>
+<div class="oe-roadmap">
+<div class="oe-step"><b>01 · Academic accuracy</b><span>Kiểm tra định nghĩa, cấu trúc, ngữ cảnh và ví dụ tự nhiên.</span></div>
+<div class="oe-step"><b>02 · IPA &amp; varieties</b><span>Đối chiếu IPA, trọng âm và biến thể Anh-Anh / Anh-Mỹ.</span></div>
+<div class="oe-step"><b>03 · Vietnamese clarity</b><span>Dịch đúng nghĩa theo ngữ cảnh, giải thích rõ và tự nhiên.</span></div>
+<div class="oe-step"><b>04 · Audio &amp; practice</b><span>Kiểm tra audio đúng mục, đáp án và giải thích bài tập.</span></div>
+</div>
+</div>
+</section>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand" href="#home" style="color:white"><span class="logo">BINEC</span><span class="brand-name">TIẾNG ANH GIAO TIẾP<small>BIÊN HÒA</small></span></a><p>Unlock Your English, Unlock Your Future.</p><p style="font-size:13px">Học tiếng Anh ứng dụng trong cuộc sống và công việc.</p></div><div><h3>Explore</h3><a href="#courses">Khóa học</a><a href="#teacher">Thầy Trần</a><a href="#student-corner">Góc Học Viên</a><a href="#library">Thư viện học</a><a href="#open-encyclopedia">Open English Encyclopedia</a><a href="#flashcards">Flashcards</a><a href="#quiz">Quiz</a><a href="#fun-zone">Vui nhộn 🎉</a></div><div><h3>Contact</h3><a href="tel:0903774745">0903 774 745</a><a href="mailto:thandongtre@gmail.com">thandongtre@gmail.com</a><a href="#contact">Liên hệ tư vấn</a><a href="https://maps.app.goo.gl/Ge1zKAja5NAvkbBu5" rel="noopener" target="_blank">Địa chỉ: 19/6 Đường Thầy Trần, KP6, phường Long Bình, Đồng Nai ↗</a></div></div><div class="wrap copyright">© <span id="year"></span> Tiếng Anh Giao Tiếp Biên Hòa. Nội dung được biên soạn phục vụ học tập. Địa chỉ: 19/6 Đường Thầy Trần, KP6, phường Long Bình, Đồng Nai.</div></footer><div class="floating"><a href="tel:0903774745">☎ Gọi tư vấn</a><a class="zalo" href="https://zalo.me/0903774745" rel="noopener" target="_blank">Chat Zalo</a></div>
+<script defer src="/assets/app1.js"></script>
+<script defer src="/assets/app2.js"></script>
+<script defer src="/assets/app3.js"></script>
+<script defer src="/assets/app4.js"></script>
+</body></html>
