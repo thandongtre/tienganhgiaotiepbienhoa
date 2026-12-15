@@ -4,3 +4,9 @@ name = "tienganhgiaotiepbienhoa"
 compatibility_date = "2026-11-22"
 
 pages_build_output_dir = "."
+
+# Bước 2 trong README-DONG.md: tạo D1, dán database_id, rồi bỏ dấu # ở 4 dòng dưới
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "binec-posts"
+# database_id = "DÁN_DATABASE_ID_VÀO_ĐÂY"

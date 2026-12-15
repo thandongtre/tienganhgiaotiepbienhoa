@@ -1,0 +1,18 @@
+export const SITE='https://tienganhgiaotiepbienhoa.pages.dev';
+export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const slugify=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'bai-viet';
+export const html=(b,status=200,cache='public,max-age=300')=>new Response(b,{status,headers:{'content-type':'text/html;charset=utf-8','cache-control':cache}});
+export function md(src){
+  const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g,'<a href="$2">$1</a>');
+  return src.replace(/\r/g,'').split(/\n{2,}/).map(b=>{b=b.trim();let m;
+    if(m=b.match(/^(#{2,3})\s+(.+)$/))return`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;
+    if(/^[-*]\s/.test(b))return'<ul>'+b.split('\n').map(l=>`<li>${inl(l.replace(/^[-*]\s+/,''))}</li>`).join('')+'</ul>';
+    if(/^\d+\.\s/.test(b))return'<ol>'+b.split('\n').map(l=>`<li>${inl(l.replace(/^\d+\.\s+/,''))}</li>`).join('')+'</ol>';
+    return b?`<p>${inl(b).replace(/\n/g,'<br>')}</p>`:''}).join('\n');
+}
+export const dateVi=d=>new Date(d).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
+export function page({title,desc,keywords='',path,image='',type='website',ld=[],body}){
+  const url=SITE+path,img=image||SITE+'/assets/img1.png';
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${keywords?`<meta name="keywords" content="${esc(keywords)}">`:''}<link rel="canonical" href="${url}"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="og:locale" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg"><meta name="theme-color" content="#09264d">${ld.map(o=>`<script type="application/ld+json">${JSON.stringify(o).replace(/</g,'\\u003c')}</script>`).join('')}<style>*{box-sizing:border-box}body{margin:0;font:17px/1.75 system-ui,"Segoe UI",sans-serif;color:#17283c;background:#f6f9fc}a{color:#0b5cad}header{background:#09264d;padding:14px 20px}header a{color:#fff;font-weight:700;text-decoration:none;margin-right:18px}main{max-width:760px;margin:0 auto;padding:28px 20px 60px}h1{font-size:32px;line-height:1.25;color:#09264d}h2,h3{color:#09264d;margin-top:1.6em}.meta,.tags{font-size:14px;color:#5c7088}.tags span{display:inline-block;background:#e3eefa;border-radius:20px;padding:2px 12px;margin:3px 6px 3px 0;color:#0b4f94}.card{background:#fff;border:1px solid #d9e4f0;border-radius:12px;padding:18px 22px;margin:16px 0}.card h2{margin:0 0 6px;font-size:21px}.card a{text-decoration:none}.cta{background:#09264d;color:#fff;border-radius:12px;padding:20px 24px;margin-top:40px}.cta a{color:#ffd36d}img.cover{max-width:100%;border-radius:12px}footer{text-align:center;color:#5c7088;font-size:14px;padding:30px}:focus-visible{outline:3px solid #ffb000}</style></head><body><header><a href="/">Trang chủ</a><a href="/bai-viet/">Bài viết</a><a href="/#level-lab">Kiểm tra trình độ</a></header><main>${body}</main><footer>© Tiếng Anh Giao Tiếp Biên Hòa · Học miễn phí, không cần đăng nhập · <a href="tel:0903774745">0903 774 745</a></footer></body></html>`;
+}
+export const tagList=s=>String(s||'').split(/[\s,]+/).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t);
