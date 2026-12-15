@@ -1,13 +1,6 @@
-# Allow all search engine bots to crawl the entire website
 User-agent: *
 Allow: /
-
-# Block bots from accessing administrative, login, or private folders (if applicable later)
 Disallow: /admin/
 Disallow: /api/
-Disallow: /seo-admin/
-Disallow: /login/
-Disallow: /private/
 
-# Explicitly declare the path to your official Sitemap
 Sitemap: https://tienganhgiaotiepbienhoa.pages.dev/sitemap.xml

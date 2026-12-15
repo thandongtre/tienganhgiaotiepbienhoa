@@ -208,3 +208,7 @@ Chương trình học cùng giảng viên
 Tự nguyện
 
 Nền tảng hướng đến việc giảm thiểu những rào cản trong quá trình tiếp cận tài nguyên học tiếng Anh, đồng thời khuyến khích tinh thần tự học và phát triển năng lực ngôn ngữ lâu dài.
+
+
+## Chính sách truy cập và quản trị
+Website học tập công khai hoàn toàn miễn phí: người học không cần đăng nhập, không cần đăng ký tài khoản. Trang quản trị `/admin/` cũng không có bước đăng nhập. Do đó, mọi người biết địa chỉ quản trị có thể tạo, sửa hoặc xóa bài viết; đây là hệ quả bảo mật cần chấp nhận khi bỏ toàn bộ xác thực. Hướng dẫn triển khai Cloudflare Pages + D1 xem `README-DONG.md`.

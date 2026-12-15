@@ -1,15 +1,25 @@
-# Chuyển sang trang động (Cloudflare Pages + D1)
+# Triển khai website Tiếng Anh Giao Tiếp Biên Hòa
 
-Không cần đăng nhập hay đăng ký ở bất cứ đâu, kể cả trang quản trị `/admin/`.
+## Nguyên tắc hoạt động
+- Người học truy cập miễn phí, không cần đăng nhập và không cần tạo tài khoản.
+- Trang quản trị `/admin/` cũng không yêu cầu đăng nhập, mật khẩu hay mã truy cập.
+- **Lưu ý quan trọng:** vì quản trị không có xác thực, bất kỳ ai biết `/admin/` đều có thể thêm, sửa hoặc xóa bài viết. Đây là đánh đổi bắt buộc của yêu cầu “quản trị viên không cần đăng nhập”; không phù hợp nếu cần bảo vệ nội dung quản trị.
 
-1. Đẩy toàn bộ thư mục này lên GitHub (có cả `functions/`, `admin/`, `assets/`).
-2. Tạo cơ sở dữ liệu (chạy một lần trên máy có Node):
-   `npx wrangler d1 create binec-posts` → copy `database_id`, dán vào `wrangler.toml` và bỏ dấu `#` ở 4 dòng D1.
-3. Tạo bảng và bài mẫu: `npx wrangler d1 execute binec-posts --remote --file=schema.sql`
-4. Đẩy lại lên GitHub để Cloudflare triển khai.
-5. Vào `/admin/` và viết bài ngay, không cần đăng nhập. Mỗi bài bắt buộc có tiêu đề, mô tả, keywords, hashtags và nội dung.
-6. Gửi `https://tienganhgiaotiepbienhoa.pages.dev/sitemap.xml` cho Google Search Console (sitemap tự cập nhật theo bài mới).
+## Triển khai Cloudflare Pages + D1
+1. Đưa toàn bộ thư mục dự án lên GitHub, giữ nguyên `functions/`, `admin/`, `assets/`, `schema.sql`, `wrangler.toml`.
+2. Trên Cloudflare, tạo D1 database tên `binec-posts`.
+3. Chạy `npx wrangler d1 create binec-posts`, sao chép `database_id` vào `wrangler.toml`, sau đó bỏ dấu `#` ở phần cấu hình `[[d1_databases]]`.
+4. Chạy `npx wrangler d1 execute binec-posts --remote --file=schema.sql` để tạo bảng và bài mẫu.
+5. Cấu hình Cloudflare Pages kết nối GitHub. Build command để trống; output directory là `.` (dấu chấm).
+6. Deploy lại. Kiểm tra trang chủ, `/bai-viet/`, `/sitemap.xml` và `/admin/`.
 
-## Tùy chọn: khóa trang quản trị bằng link riêng (vẫn không đăng nhập)
-Mặc định ai biết địa chỉ `/admin/` đều đăng và xóa được bài. Nếu muốn chặn người lạ mà không phải đăng nhập:
-`npx wrangler pages secret put ADMIN_KEY --project-name tienganhgiaotiepbienhoa` (nhập một chuỗi dài ngẫu nhiên), đẩy lại lên GitHub, rồi mở **một lần** `/admin/?k=CHUỖI_ĐÓ`. Trình duyệt sẽ nhớ, những lần sau chỉ cần mở `/admin/`.
+## Quản trị nội dung
+Mở `https://tienganhgiaotiepbienhoa.pages.dev/admin/` để viết bài. Không cần đăng nhập. Bài viết xuất bản sẽ hiển thị công khai; bản nháp chỉ xuất hiện trong trang quản trị.
+
+## Kiểm tra sau triển khai
+- `https://tienganhgiaotiepbienhoa.pages.dev/`
+- `https://tienganhgiaotiepbienhoa.pages.dev/admin/`
+- `https://tienganhgiaotiepbienhoa.pages.dev/bai-viet/`
+- `https://tienganhgiaotiepbienhoa.pages.dev/sitemap.xml`
+
+Nếu API báo chưa kết nối D1, hãy kiểm tra binding `DB` trong Cloudflare Pages > Settings > Functions > D1 database bindings và chắc chắn binding trùng tên `DB`.
