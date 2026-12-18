@@ -319,7 +319,7 @@ body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;text-rendering:optimiz
 .nav-cta:hover,.btn:hover,.course button:hover,.learn-btn:hover,.loadmore:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,38,77,.14)}
 .promo-banner{background:#f3f7fb}
 .promo-banner-inner{max-width:1240px}
-.promo-banner img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:0 0 18px 18px}
+.promo-banner img{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;margin:0 auto;border-radius:0}
 .hero{padding:clamp(52px,7vw,82px) 0 clamp(52px,6vw,72px)}
 .hero h1{max-width:850px}
 .hero-art{box-shadow:0 18px 48px rgba(0,0,0,.12)}
