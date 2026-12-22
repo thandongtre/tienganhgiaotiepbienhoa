@@ -380,3 +380,8 @@ footer a{overflow-wrap:anywhere}
  :root{scroll-behavior:auto}
  .card:hover,.course:hover,.phrase:hover,.nav-cta:hover,.btn:hover{transform:none}
 }
+
+nav[aria-label=breadcrumb]{font-size:14px}
+main>.wrap:last-child ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+main>.wrap:last-child li a{display:block;padding:8px 14px;border:1px solid #c9d8ea;border-radius:999px}
+main>div:first-child+section{padding-top:20px}
